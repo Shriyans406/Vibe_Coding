@@ -1,0 +1,34 @@
+"use server";
+
+import { auth } from "@/auth";
+import { db } from "@/lib/db";
+import { log } from "console";
+
+export async function getUserById(userId: string) {
+  try {
+    const user = await db.user.findUnique({
+      where: { id: userId },
+      include: { accounts: true },
+    });
+    return user;
+  } catch (error) {
+    console.log(error);
+    return null;
+  }
+}
+
+export const getAccountByUserId = async (userId: string) => {
+  try {
+    const account = await db.account.findFirst({
+      where: { userId },
+    });
+  } catch (error) {
+    console.log(error);
+    return null;
+  }
+};
+
+export const currentUser = async () => {
+  const user = await auth();
+  return user?.user;
+};
